@@ -1,0 +1,230 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String
+  role      Role     @default(SALES)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  repairs       Repair[]       @relation("AssignedRepairs")
+  invoices      Invoice[]
+  sales         Sale[]
+  repairLogs    RepairLog[]
+  
+  @@map("users")
+}
+
+enum Role {
+  ADMIN
+  TECHNICIAN
+  SALES
+}
+
+model Customer {
+  id           String   @id @default(uuid())
+  name         String
+  phone        String
+  email        String?
+  address      String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  
+  repairs      Repair[]
+  sales        Sale[]
+  
+  @@map("customers")
+}
+
+model Repair {
+  id              String        @id @default(uuid())
+  ticketId        String        @unique
+  customerId      String
+  customer        Customer      @relation(fields: [customerId], references: [id])
+  deviceBrand     String
+  deviceModel     String
+  imei            String?
+  password        String?
+  problemDesc     String
+  accessories     String?
+  assignedToId    String?
+  assignedTo      User?         @relation("AssignedRepairs", fields: [assignedToId], references: [id])
+  status          RepairStatus  @default(RECEIVED)
+  estimatedCost   Float         @default(0)
+  finalCost       Float         @default(0)
+  receivedDate    DateTime      @default(now())
+  dueDate         DateTime?
+  completedDate   DateTime?
+  notes           String?
+  images          String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  
+  logs            RepairLog[]
+  invoice         Invoice?
+  usedParts       RepairPart[]
+  
+  @@map("repairs")
+}
+
+enum RepairStatus {
+  RECEIVED
+  DIAGNOSING
+  REPAIRING
+  COMPLETED
+  COLLECTED
+  CANCELLED
+}
+
+model RepairLog {
+  id        String   @id @default(uuid())
+  repairId  String
+  repair    Repair   @relation(fields: [repairId], references: [id])
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  action    String
+  notes     String?
+  createdAt DateTime @default(now())
+  
+  @@map("repair_logs")
+}
+
+model InventoryItem {
+  id          String   @id @default(uuid())
+  name        String
+  category    Category
+  sku         String   @unique
+  quantity    Int      @default(0)
+  minQuantity Int      @default(5)
+  costPrice   Float    @default(0)
+  sellingPrice Float   @default(0)
+  supplier    String?
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  stockMovements StockMovement[]
+  usedInRepairs  RepairPart[]
+  
+  @@map("inventory_items")
+}
+
+enum Category {
+  SCREEN
+  BATTERY
+  CHARGING_PORT
+  ACCESSORY
+  TOOL
+  CONSUMABLE
+  DEVICE
+  OTHER
+}
+
+model StockMovement {
+  id            String   @id @default(uuid())
+  itemId        String
+  item          InventoryItem @relation(fields: [itemId], references: [id])
+  type          MovementType
+  quantity      Int
+  reason        String?
+  referenceId   String?
+  createdAt     DateTime @default(now())
+  
+  @@map("stock_movements")
+}
+
+enum MovementType {
+  IN
+  OUT
+  ADJUSTMENT
+}
+
+model RepairPart {
+  id        String  @id @default(uuid())
+  repairId  String
+  repair    Repair  @relation(fields: [repairId], references: [id])
+  itemId    String
+  item      InventoryItem @relation(fields: [itemId], references: [id])
+  quantity  Int     @default(1)
+  price     Float
+  
+  @@map("repair_parts")
+}
+
+model Sale {
+  id          String   @id @default(uuid())
+  invoiceNo   String   @unique
+  customerId  String?
+  customer    Customer? @relation(fields: [customerId], references: [id])
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  items       String   // JSON array of sale items
+  subtotal    Float    @default(0)
+  tax         Float    @default(0)
+  total       Float    @default(0)
+  paymentMethod PaymentMethod @default(CASH)
+  paymentStatus PaymentStatus @default(PAID)
+  notes       String?
+  createdAt   DateTime @default(now())
+  
+  @@map("sales")
+}
+
+enum PaymentMethod {
+  CASH
+  CARD
+  EFT
+}
+
+enum PaymentStatus {
+  PAID
+  UNPAID
+  PARTIAL
+}
+
+model Invoice {
+  id          String   @id @default(uuid())
+  invoiceNo   String   @unique
+  repairId    String   @unique
+  repair      Repair   @relation(fields: [repairId], references: [id])
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  labourCost  Float    @default(0)
+  partsCost   Float    @default(0)
+  subtotal    Float    @default(0)
+  tax         Float    @default(0)
+  total       Float    @default(0)
+  paymentStatus PaymentStatus @default(UNPAID)
+  notes       String?
+  terms       String?
+  createdAt   DateTime @default(now())
+  
+  @@map("invoices")
+}
+
+model Settings {
+  id            String  @id @default(uuid())
+  businessName  String  @default("Phone Repair Pro")
+  address       String?
+  phone         String?
+  email         String?
+  logo          String?
+  currency      String  @default("ZAR")
+  taxRate       Float   @default(0)
+  terms         String?
+  updatedAt     DateTime @updatedAt
+  
+  @@map("settings")
+}
