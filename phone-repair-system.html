@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phone Repair Business Manager</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f6fa; color: #2d3436; }
+  
+  /* Header */
+  header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 1rem; text-align: center; }
+  header h1 { font-size: 1.8rem; margin-bottom: 0.5rem; }
+  header p { opacity: 0.9; font-size: 0.9rem; }
+  
+  /* Navigation */
+  nav { background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 100; }
+  nav ul { list-style: none; display: flex; overflow-x: auto; padding: 0.5rem; }
+  nav li { margin: 0 0.5rem; white-space: nowrap; }
+  nav button { background: none; border: none; padding: 0.8rem 1.2rem; cursor: pointer; font-size: 0.95rem; color: #667eea; border-radius: 8px; transition: all 0.3s; }
+  nav button:hover, nav button.active { background: #667eea; color: white; }
+  
+  /* Main Container */
+  .container { padding: 1rem; max-width: 1200px; margin: auto; }
+  
+  /* Cards */
+  .card { background: white; border-radius: 12px; padding: 1.5rem; margin-bottom: 1rem; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+  .card h2 { color: #667eea; margin-bottom: 1rem; font-size: 1.3rem; display: flex; align-items: center; gap: 0.5rem; }
+  
+  /* Forms */
+  .form-group { margin-bottom: 1rem; }
+  label { display: block; margin-bottom: 0.3rem; font-weight: 600; font-size: 0.9rem; color: #555; }
+  input, select, textarea { width: 100%; padding: 0.7rem; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; transition: border 0.3s; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: #667eea; }
+  textarea { resize: vertical; min-height: 80px; }
+  
+  /* Buttons */
+  .btn { padding: 0.7rem 1.5rem; border: none; border-radius: 8px; cursor: pointer; font-size: 1rem; transition: all 0.3s; display: inline-block; }
+  .btn-primary { background: #667eea; color: white; }
+  .btn-primary:hover { background: #5568d3; }
+  .btn-success { background: #00b894; color: white; }
+  .btn-success:hover { background: #00a182; }
+  .btn-warning { background: #fdcb6e; color: #2d3436; }
+  .btn-danger { background: #e17055; color: white; }
+  .btn-secondary { background: #b2bec3; color: white; }
+  .btn-sm { padding: 0.4rem 0.8rem; font-size: 0.85rem; }
+  
+  /* Tables */
+  .table-responsive { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; }
+  th, td { padding: 0.8rem; text-align: left; border-bottom: 1px solid #eee; }
+  th { background: #f8f9fa; color: #667eea; font-weight: 600; }
+  tr:hover { background: #f8f9fa; }
+  
+  /* Status Badges */
+  .badge { padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+  .badge-pending { background: #ffeaa7; color: #d63031; }
+  .badge-diagnosing { background: #74b9ff; color: #0984e3; }
+  .badge-waiting-parts { background: #a29bfe; color: #6c5ce7; }
+  .badge-repairing { background: #fd79a8; color: #e84393; }
+  .badge-ready { background: #55efc4; color: #00b894; }
+  .badge-completed { background: #00b894; color: white; }
+  .badge-cancelled { background: #636e72; color: white; }
+  
+  /* Dashboard Stats */
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+  .stat-card { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 1.5rem; border-radius: 12px; text-align: center; }
+  .stat-card h3 { font-size: 2rem; margin-bottom: 0.3rem; }
+  .stat-card p { opacity: 0.9; font-size: 0.9rem; }
+  
+  /* Search & Filter */
+  .search-bar { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+  .search-bar input, .search-bar select { flex: 1; min-width: 150px; }
+  
+  /* Modal */
+  .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; }
+  .modal.active { display: flex; }
+  .modal-content { background: white; padding: 2rem; border-radius: 12px; max-width: 500px; width: 90%; max-height: 90vh; overflow-y: auto; }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+  .modal-close { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #999; }
+  
+  /* Sections */
+  .section { display: none; }
+  .section.active { display: block; }
+  
+  /* Invoice */
+  .invoice { border: 2px solid #667eea; padding: 2rem; border-radius: 12px; background: white; }
+  .invoice-header { display: flex; justify-content: space-between; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem; }
+  .invoice-details { margin-bottom: 1rem; }
+  .invoice-total { text-align: right; font-size: 1.3rem; font-weight: bold; color: #667eea; margin-top: 1rem; }
+  
+  /* Responsive */
+  @media (max-width: 768px) {
+    header h1 { font-size: 1.4rem; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .invoice-header { flex-direction: column; }
+  }
+  
+  /* Quick Actions */
+  .quick-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+  
+  /* Notifications */
+  .notification { position: fixed; bottom: 20px; right: 20px; padding: 1rem 2rem; background: #00b894; color: white; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); transform: translateY(100px); transition: transform 0.3s; z-index: 2000; }
+  .notification.show { transform: translateY(0); }
+  
+  /* Print Styles */
+  @media print {
+    nav, .no-print, .btn { display: none !important; }
+    .container { padding: 0; }
+    .card { box-shadow: none; border: 1px solid #ddd; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📱 Phone Repair Business Manager</h1>
+  <p>Complete solution for your repair shop</p>
+</header>
+
+<nav class="no-print">
+  <ul>
+    <li><button class="active" onclick="showSection('dashboard')">📊 Dashboard</button></li>
+    <li><button onclick="showSection('repairs')">🔧 Repairs</button></li>
+    <li><button onclick="showSection('customers')">👥 Customers</button></li>
+    <li><button onclick="showSection('inventory')">📦 Inventory</button></li>
+    <li><button onclick="showSection('invoices')">📄 Invoices</button></li>
+  </ul>
+</nav>
+
+<div class="container">
+
+  <!-- DASHBOARD SECTION -->
+  <div id="dashboard" class="section active">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <h3 id="totalRepairs">0</h3>
+        <p>Total Repairs</p>
+      </div>
+      <div class="stat-card">
+        <h3 id="pendingRepairs">0</h3>
+        <p>Pending</p>
+      </div>
+      <div class="stat-card">
+        <h3 id="completedRepairs">0</h3>
+        <p>Completed</p>
+      </div>
+      <div class="stat-card">
+        <h3 id="revenueMonth">$0</h3>
+        <p>This Month</p>
+      </div>
+    </div>
+    
+    <div class="card">
+      <h2>⚡ Quick Actions</h2>
+      <div class="quick-actions">
+        <button class="btn btn-primary" onclick="openModal('repairModal')">+ New Repair</button>
+        <button class="btn btn-success" onclick="openModal('customerModal')">+ New Customer</button>
+        <button class="btn btn-warning" onclick="openModal('partModal')">+ Add Part</button>
+      </div>
+    </div>
+    
+    <div class="card">
+      <h2>📋 Recent Repairs</h2>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Customer</th>
+              <th>Device</th>
+              <th>Issue</th>
+              <th>Status</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody id="recentRepairsTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- REPAIRS SECTION -->
+  <div id="repairs" class="section">
+    <div class="card">
+      <h2>🔧 Repair Jobs</h2>
+      <div class="search-bar">
+        <input type="text" id="repairSearch" placeholder="Search by ID, customer, device..." onkeyup="filterRepairs()">
+        <select id="repairStatusFilter" onchange="filterRepairs()">
+          <option value="">All Statuses</option>
+          <option value="pending">Pending</option>
+          <option value="diagnosing">Diagnosing</option>
+          <option value="waiting-parts">Waiting for Parts</option>
+          <option value="repairing">In Repair</option>
+          <option value="ready">Ready for Pickup</option>
+          <option value="completed">Completed</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+      </div>
+      <button class="btn btn-primary no-print" onclick="openModal('repairModal')">+ New Repair Job</button>
+      
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Customer</th>
+              <th>Phone</th>
+              <th>Issue</th>
+              <th>Diagnosis</th>
+              <th>Cost</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="repairsTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOMERS SECTION -->
+  <div id="customers" class="section">
+    <div class="card">
+      <h2>👥 Customer Database</h2>
+      <div class="search-bar">
+        <input type="text" id="customerSearch" placeholder="Search customers..." onkeyup="filterCustomers()">
+      </div>
+      <button class="btn btn-primary no-print" onclick="openModal('customerModal')">+ New Customer</button>
+      
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Phone</th>
+              <th>Email</th>
+              <th>Total Repairs</th>
+              <th>Last Visit</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="customersTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- INVENTORY SECTION -->
+  <div id="inventory" class="section">
+    <div class="card">
+      <h2>📦 Parts Inventory</h2>
+      <div class="search-bar">
+        <input type="text" id="partSearch" placeholder="Search parts..." onkeyup="filterParts()">
+        <select id="partCategoryFilter" onchange="filterParts()">
+          <option value="">All Categories</option>
+          <option value="screen">Screens</option>
+          <option value="battery">Batteries</option>
+          <option value="camera">Cameras</option>
+          <option value="charging-port">Charging Ports</option>
+          <option value="buttons">Buttons</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <button class="btn btn-primary no-print" onclick="openModal('partModal')">+ Add Part</button>
+      
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Part Name</th>
+              <th>Category</th>
+              <th>Compatible Models</th>
+              <th>Stock</th>
+              <th>Cost Price</th>
+              <th>Sell Price</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="partsTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- INVOICES SECTION -->
+  <div id="invoices" class="section">
+    <div class="card">
+      <h2>📄 Invoices</h2>
+      <div class="search-bar">
+        <input type="text" id="invoiceSearch" placeholder="Search invoices..." onkeyup="filterInvoices()">
+      </div>
+      
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Invoice #</th>
+              <th>Customer</th>
+              <th>Repair ID</th>
+              <th>Date</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="invoicesTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- REPAIR MODAL -->
+<div id="repairModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>New Repair Job</h2>
+      <button class="modal-close" onclick="closeModal('repairModal')">&times;</button>
+    </div>
+    <form id="repairForm" onsubmit="saveRepair(event)">
+      <div class="form-group">
+        <label>Customer *</label>
+        <select id="repairCustomer" required></select>
+      </div>
+      <div class="form-group">
+        <label>Device Model *</label>
+        <input type="text" id="deviceModel" placeholder="e.g., iPhone 13 Pro" required>
+      </div>
+      <div class="form-group">
+        <label>IMEI/Serial</label>
+        <input type="text" id="deviceIMEI" placeholder="Optional">
+      </div>
+      <div class="form-group">
+        <label>Issue Description *</label>
+        <textarea id="issueDescription" placeholder="Describe the problem..." required></textarea>
+      </div>
+      <div class="form-group">
+        <label>Initial Diagnosis</label>
+        <textarea id="initialDiagnosis" placeholder="Your initial assessment..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select id="repairStatus">
+          <option value="pending">Pending</option>
+          <option value="diagnosing">Diagnosing</option>
+          <option value="waiting-parts">Waiting for Parts</option>
+          <option value="repairing">In Repair</option>
+          <option value="ready">Ready for Pickup</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Estimated Cost ($)</label>
+        <input type="number" id="estimatedCost" step="0.01" min="0" placeholder="0.00">
+      </div>
+      <button type="submit" class="btn btn-primary" style="width: 100%;">Create Repair Job</button>
+    </form>
+  </div>
+</div>
+
+<!-- CUSTOMER MODAL -->
+<div id="customerModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>New Customer</h2>
+      <button class="modal-close" onclick="closeModal('customerModal')">&times;</button>
+    </div>
+    <form id="customerForm" onsubmit="saveCustomer(event)">
+      <div class="form-group">
+        <label>First Name *</label>
+        <input type="text" id="customerFirstName" required>
+      </div>
+      <div class="form-group">
+        <label>Last Name *</label>
+        <input type="text" id="customerLastName" required>
+      </div>
+      <div class="form-group">
+        <label>Phone Number *</label>
+        <input type="tel" id="customerPhone" required>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="customerEmail">
+      </div>
+      <div class="form-group">
+        <label>Address</label>
+        <textarea id="customerAddress"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Notes</label>
+        <textarea id="customerNotes"></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width: 100%;">Save Customer</button>
+    </form>
+  </div>
+</div>
+
+<!-- PART MODAL -->
+<div id="partModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Add/Update Part</h2>
+      <button class="modal-close" onclick="closeModal('partModal')">&times;</button>
+    </div>
+    <form id="partForm" onsubmit="savePart(event)">
+      <div class="form-group">
+        <label>Part Name *</label>
+        <input type="text" id="partName" placeholder="e.g., iPhone 13 Screen" required>
+      </div>
+      <div class="form-group">
+        <label>Category *</label>
+        <select id="partCategory" required>
+          <option value="screen">Screen</option>
+          <option value="battery">Battery</option>
+          <option value="camera">Camera</option>
+          <option value="charging-port">Charging Port</option>
+          <option value="buttons">Buttons</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Compatible Models *</label>
+        <input type="text" id="partModels" placeholder="e.g., iPhone 13, iPhone 13 Pro" required>
+      </div>
+      <div class="form-group">
+        <label>Stock Quantity *</label>
+        <input type="number" id="partStock" min="0" required>
+      </div>
+      <div class="form-group">
+        <label>Cost Price ($)</label>
+        <input type="number" id="partCost" step="0.01" min="0" placeholder="0.00">
+      </div>
+      <div class="form-group">
+        <label>Sell Price ($)</label>
+        <input type="number" id="partPrice" step="0.01" min="0" placeholder="0.00">
+      </div>
+      <button type="submit" class="btn btn-primary" style="width: 100%;">Save Part</button>
+    </form>
+  </div>
+</div>
+
+<!-- VIEW REPAIR MODAL -->
+<div id="viewRepairModal" class="modal">
+  <div class="modal-content" style="max-width: 600px;">
+    <div class="modal-header">
+      <h2>Repair Details</h2>
+      <button class="modal-close" onclick="closeModal('viewRepairModal')">&times;</button>
+    </div>
+    <div id="viewRepairContent"></div>
+  </div>
+</div>
+
+<!-- NOTIFICATION -->
+<div id="notification" class="notification"></div>
+
+<script>
+// ==================== DATA STORAGE ====================
+let repairs = JSON.parse(localStorage.getItem('repairs')) || [];
+let customers = JSON.parse(localStorage.getItem('customers')) || [];
+let parts = JSON.parse(localStorage.getItem('parts')) || [];
+let invoices = JSON.parse(localStorage.getItem('invoices')) || [];
+
+// Save to localStorage
+function saveData() {
+  localStorage.setItem('repairs', JSON.stringify(repairs));
+  localStorage.setItem('customers', JSON.stringify(customers));
+  localStorage.setItem('parts', JSON.stringify(parts));
+  localStorage.setItem('invoices', JSON.stringify(invoices));
+  renderAll();
+}
+
+// ==================== NAVIGATION ====================
+function showSection(sectionId) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(sectionId).classList.add('active');
+  event.target.closest('button').classList.add('active');
+}
+
+// ==================== MODALS ====================
+function openModal(modalId) {
+  document.getElementById(modalId).classList.add('active');
+  if (modalId === 'repairModal') populateCustomerSelect();
+}
+
+function closeModal(modalId) {
+  document.getElementById(modalId).classList.remove('active');
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+  if (event.target.classList.contains('modal')) {
+    event.target.classList.remove('active');
+  }
+}
+
+// ==================== CUSTOMERS ====================
+function saveCustomer(e) {
+  e.preventDefault();
+  const customer = {
+    id: Date.now(),
+    firstName: document.getElementById('customerFirstName').value,
+    lastName: document.getElementById('customerLastName').value,
+    phone: document.getElementById('customerPhone').value,
+    email: document.getElementById('customerEmail').value,
+    address: document.getElementById('customerAddress').value,
+    notes: document.getElementById('customerNotes').value,
+    createdAt: new Date().toISOString(),
+    lastVisit: null
+  };
+  
+  customers.push(customer);
+  saveData();
+  closeModal('customerModal');
+  document.getElementById('customerForm').reset();
+  showNotification('Customer saved successfully!');
+}
+
+function getCustomerFullName(customer) {
+  return `${customer.firstName} ${customer.lastName}`;
+}
+
+function getCustomerById(id) {
+  return customers.find(c => c.id == id);
+}
+
+function filterCustomers() {
+  const search = document.getElementById('customerSearch').value.toLowerCase();
+  const filtered = customers.filter(c => 
+    getCustomerFullName(c).toLowerCase().includes(search) ||
+    c.phone.includes(search) ||
+    c.email.toLowerCase().includes(search)
+  );
+  renderCustomersTable(filtered);
+}
+
+// ==================== REPAIRS ====================
+function saveRepair(e) {
+  e.preventDefault();
+  const repair = {
+    id: 'R' + Date.now(),
+    customerId: document.getElementById('repairCustomer').value,
+    deviceModel: document.getElementById('deviceModel').value,
+    imei: document.getElementById('deviceIMEI').value,
+    issue: document.getElementById('issueDescription').value,
+    diagnosis: document.getElementById('initialDiagnosis').value,
+    status: document.getElementById('repairStatus').value,
+    estimatedCost: parseFloat(document.getElementById('estimatedCost').value) || 0,
+    finalCost: 0,
+    partsUsed: [],
+    laborCost: 0,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    completedAt: null
+  };
+  
+  repairs.push(repair);
+  
+  // Update customer last visit
+  const customer = getCustomerById(repair.customerId);
+  if (customer) {
+    customer.lastVisit = new Date().toISOString();
+  }
+  
+  saveData();
+  closeModal('repairModal');
+  document.getElementById('repairForm').reset();
+  showNotification('Repair job created successfully!');
+}
+
+function updateRepairStatus(id, newStatus) {
+  const repair = repairs.find(r => r.id === id);
+  if (repair) {
+    repair.status = newStatus;
+    repair.updatedAt = new Date().toISOString();
+    if (newStatus === 'completed') {
+      repair.completedAt = new Date().toISOString();
+    }
+    saveData();
+    showNotification('Status updated!');
+  }
+}
+
+function deleteRepair(id) {
+  if (confirm('Are you sure you want to delete this repair job?')) {
+    repairs = repairs.filter(r => r.id !== id);
+    saveData();
+    showNotification('Repair job deleted!');
+  }
+}
+
+function viewRepair(id) {
+  const repair = repairs.find(r => r.id === id);
+  const customer = getCustomerById(repair.customerId);
+  
+  const statusClass = 'badge-' + repair.status;
+  const statusLabels = {
+    'pending': 'Pending',
+    'diagnosing': 'Diagnosing',
+    'waiting-parts': 'Waiting for Parts',
+    'repairing': 'In Repair',
+    'ready': 'Ready for Pickup',
+    'completed': 'Completed',
+    'cancelled': 'Cancelled'
+  };
+  
+  let html = `
+    <div style="margin-bottom: 1rem;">
+      <strong>Repair ID:</strong> ${repair.id}<br>
+      <strong>Date:</strong> ${new Date(repair.createdAt).toLocaleDateString()}
+    </div>
+    <div style="margin-bottom: 1rem;">
+      <strong>Customer:</strong> ${getCustomerFullName(customer)}<br>
+      <strong>Phone:</strong> ${customer.phone}<br>
+      <strong>Email:</strong> ${customer.email || 'N/A'}
+    </div>
+    <div style="margin-bottom: 1rem;">
+      <strong>Device:</strong> ${repair.deviceModel}<br>
+      <strong>IMEI/Serial:</strong> ${repair.imei || 'N/A'}
+    </div>
+    <div style="margin-bottom: 1rem;">
+      <strong>Issue:</strong><br>${repair.issue}
+    </div>
+    <div style="margin-bottom: 1rem;">
+      <strong>Diagnosis:</strong><br>${repair.diagnosis || 'Not yet diagnosed'}
+    </div>
+    <div style="margin-bottom: 1rem;">
+      <strong>Status:</strong> <span class="badge ${statusClass}">${statusLabels[repair.status]}</span>
+    </div>
+    <div style="margin-bottom: 1rem;">
+      <strong>Estimated Cost:</strong> $${repair.estimatedCost.toFixed(2)}<br>
+      <strong>Final Cost:</strong> $${repair.finalCost.toFixed(2)}
+    </div>
+    <div style="margin-bottom: 1rem;">
+      <strong>Update Status:</strong><br>
+      <select id="updateStatusSelect" style="margin-top: 0.5rem;" onchange="updateRepairStatus('${repair.id}', this.value)">
+        <option value="pending" ${repair.status === 'pending' ? 'selected' : ''}>Pending</option>
+        <option value="diagnosing" ${repair.status === 'diagnosing' ? 'selected' : ''}>Diagnosing</option>
+        <option value="waiting-parts" ${repair.status === 'waiting-parts' ? 'selected' : ''}>Waiting for Parts</option>
+        <option value="repairing" ${repair.status === 'repairing' ? 'selected' : ''}>In Repair</option>
+        <option value="ready" ${repair.status === 'ready' ? 'selected' : ''}>Ready for Pickup</option>
+        <option value="completed" ${repair.status === 'completed' ? 'selected' : ''}>Completed</option>
+        <option value="cancelled" ${repair.status === 'cancelled' ? 'selected' : ''}>Cancelled</option>
+      </select>
+    </div>
+    <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+      ${repair.status === 'ready' || repair.status === 'completed' ? 
+        `<button class="btn btn-success btn-sm" onclick="createInvoice('${repair.id}')">Create Invoice</button>` : ''}
+      <button class="btn btn-danger btn-sm" onclick="deleteRepair('${repair.id}')">Delete</button>
+    </div>
+  `;
+  
+  document.getElementById('viewRepairContent').innerHTML = html;
+  openModal('viewRepairModal');
+}
+
+function filterRepairs() {
+  const search = document.getElementById('repairSearch').value.toLowerCase();
+  const statusFilter = document.getElementById('repairStatusFilter').value;
+  
+  let filtered = repairs.filter(r => {
+    const customer = getCustomerById(r.customerId);
+    const matchSearch = r.id.toLowerCase().includes(search) ||
+                       getCustomerFullName(customer).toLowerCase().includes(search) ||
+                       r.deviceModel.toLowerCase().includes(search) ||
+                       r.issue.toLowerCase().includes(search);
+    const matchStatus = !statusFilter || r.status === statusFilter;
+    return matchSearch && matchStatus;
+  });
+  
+  renderRepairsTable(filtered);
+}
+
+// ==================== PARTS ====================
+function savePart(e) {
+  e.preventDefault();
+  const part = {
+    id: Date.now(),
+    name: document.getElementById('partName').value,
+    category: document.getElementById('partCategory').value,
+    models: document.getElementById('partModels').value,
+    stock: parseInt(document.getElementById('partStock').value),
+    cost: parseFloat(document.getElementById('partCost').value) || 0,
+    price: parseFloat(document.getElementById('partPrice').value) || 0
+  };
+  
+  // Check if updating existing part
+  const existingIndex = parts.findIndex(p => p.id === part.id);
+  if (existingIndex >= 0) {
+    parts[existingIndex] = part;
+  } else {
+    parts.push(part);
+  }
+  
+  saveData();
+  closeModal('partModal');
+  document.getElementById('partForm').reset();
+  showNotification('Part saved successfully!');
+}
+
+function deletePart(id) {
+  if (confirm('Are you sure you want to delete this part?')) {
+    parts = parts.filter(p => p.id !== id);
+    saveData();
+    showNotification('Part deleted!');
+  }
+}
+
+function updatePartStock(id, change) {
+  const part = parts.find(p => p.id === id);
+  if (part) {
+    part.stock += change;
+    if (part.stock < 0) part.stock = 0;
+    saveData();
+    showNotification('Stock updated!');
+  }
+}
+
+function filterParts() {
+  const search = document.getElementById('partSearch').value.toLowerCase();
+  const category = document.getElementById('partCategoryFilter').value;
+  
+  let filtered = parts.filter(p => {
+    const matchSearch = p.name.toLowerCase().includes(search) ||
+                       p.models.toLowerCase().includes(search);
+    const matchCategory = !category || p.category === category;
+    return matchSearch && matchCategory;
+  });
+  
+  renderPartsTable(filtered);
+}
+
+// ==================== INVOICES ====================
+function createInvoice(repairId) {
+  const repair = repairs.find(r => r.id === repairId);
+  const customer = getCustomerById(repair.customerId);
+  
+  const invoice = {
+    id: 'INV-' + Date.now(),
+    repairId: repairId,
+    customerId: repair.customerId,
+    date: new Date().toISOString(),
+    items: [
+      { description: `Repair: ${repair.deviceModel} - ${repair.issue}`, amount: repair.finalCost || repair.estimatedCost }
+    ],
+    subtotal: repair.finalCost || repair.estimatedCost,
+    tax: (repair.finalCost || repair.estimatedCost) * 0.1,
+    total: (repair.finalCost || repair.estimatedCost) * 1.1,
+    status: 'paid'
+  };
+  
+  invoices.push(invoice);
+  repair.status = 'completed';
+  repair.completedAt = new Date().toISOString();
+  saveData();
+  showNotification('Invoice created!');
+}
+
+function deleteInvoice(id) {
+  if (confirm('Delete this invoice?')) {
+    invoices = invoices.filter(i => i.id !== id);
+    saveData();
+    showNotification('Invoice deleted!');
+  }
+}
+
+function printInvoice(id) {
+  const invoice = invoices.find(i => i.id === id);
+  const repair = repairs.find(r => r.id === invoice.repairId);
+  const customer = getCustomerById(invoice.customerId);
+  
+  const printWindow = window.open('', '_blank');
+  printWindow.document.write(`
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <title>Invoice ${invoice.id}</title>
+      <style>
+        body { font-family: Arial, sans-serif; padding: 40px; }
+        .invoice { border: 2px solid #667eea; padding: 30px; border-radius: 10px; }
+        .header { display: flex; justify-content: space-between; margin-bottom: 30px; }
+        .items { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        .items th, .items td { padding: 10px; border-bottom: 1px solid #ddd; text-align: left; }
+        .total { text-align: right; font-size: 1.2em; font-weight: bold; color: #667eea; }
+      </style>
+    </head>
+    <body>
+      <div class="invoice">
+        <div class="header">
+          <div>
+            <h2>INVOICE</h2>
+            <p>#${invoice.id}</p>
+            <p>Date: ${new Date(invoice.date).toLocaleDateString()}</p>
+          </div>
+          <div>
+            <h3>${getCustomerFullName(customer)}</h3>
+            <p>${customer.phone}</p>
+            <p>${customer.email || ''}</p>
+          </div>
+        </div>
+        <table class="items">
+          <thead>
+            <tr><th>Description</th><th>Amount</th></tr>
+          </thead>
+          <tbody>
+            ${invoice.items.map(item => `
+              <tr>
+                <td>${item.description}</td>
+                <td>$${item.amount.toFixed(2)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+        <div class="total">
+          <p>Subtotal: $${invoice.subtotal.toFixed(2)}</p>
+          <p>Tax (10%): $${invoice.tax.toFixed(2)}</p>
+          <p>Total: $${invoice.total.toFixed(2)}</p>
+        </div>
+        <p style="margin-top: 30px; text-align: center; color: #666;">Thank you for your business!</p>
+      </div>
+      <script>window.print();<\/script>
+    </body>
+    </html>
+  `);
+  printWindow.document.close();
+}
+
+function filterInvoices() {
+  const search = document.getElementById('invoiceSearch').value.toLowerCase();
+  const filtered = invoices.filter(i => {
+    const customer = getCustomerById(i.customerId);
+    return i.id.toLowerCase().includes(search) ||
+           getCustomerFullName(customer).toLowerCase().includes(search) ||
+           i.repairId.toLowerCase().includes(search);
+  });
+  renderInvoicesTable(filtered);
+}
+
+// ==================== RENDERING ====================
+function populateCustomerSelect() {
+  const select = document.getElementById('repairCustomer');
+  select.innerHTML = '<option value="">Select Customer</option>' +
+    customers.map(c => `<option value="${c.id}">${getCustomerFullName(c)} - ${c.phone}</option>`).join('');
+}
+
+function renderDashboard() {
+  document.getElementById('totalRepairs').textContent = repairs.length;
+  document.getElementById('pendingRepairs').textContent = repairs.filter(r => ['pending', 'diagnosing', 'waiting-parts', 'repairing'].includes(r.status)).length;
+  document.getElementById('completedRepairs').textContent = repairs.filter(r => r.status === 'completed').length;
+  
+  // Calculate monthly revenue
+  const now = new Date();
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+  const monthlyRevenue = invoices
+    .filter(i => new Date(i.date) >= monthStart)
+    .reduce((sum, i) => sum + i.total, 0);
+  document.getElementById('revenueMonth').textContent = '$' + monthlyRevenue.toFixed(0);
+  
+  // Recent repairs
+  const recent = [...repairs].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 5);
+  const tbody = document.getElementById('recentRepairsTable');
+  tbody.innerHTML = recent.map(r => {
+    const customer = getCustomerById(r.customerId);
+    const statusClass = 'badge-' + r.status;
+    const statusLabels = {
+      'pending': 'Pending', 'diagnosing': 'Diagnosing', 'waiting-parts': 'Waiting',
+      'repairing': 'In Repair', 'ready': 'Ready', 'completed': 'Completed', 'cancelled': 'Cancelled'
+    };
+    return `
+      <tr>
+        <td>${r.id}</td>
+        <td>${getCustomerFullName(customer)}</td>
+        <td>${r.deviceModel}</td>
+        <td>${r.issue.substring(0, 30)}...</td>
+        <td><span class="badge ${statusClass}">${statusLabels[r.status]}</span></td>
+        <td>${new Date(r.createdAt).toLocaleDateString()}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function renderRepairsTable(data = repairs) {
+  const tbody = document.getElementById('repairsTable');
+  if (data.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: #999;">No repairs found</td></tr>';
+    return;
+  }
+  
+  const statusLabels = {
+    'pending': 'Pending', 'diagnosing': 'Diagnosing', 'waiting-parts': 'Waiting',
+    'repairing': 'In Repair', 'ready': 'Ready', 'completed': 'Completed', 'cancelled': 'Cancelled'
+  };
+  
+  tbody.innerHTML = data.map(r => {
+    const customer = getCustomerById(r.customerId);
+    const statusClass = 'badge-' + r.status;
+    return `
+      <tr>
+        <td>${r.id}</td>
+        <td>${getCustomerFullName(customer)}</td>
+        <td>${r.deviceModel}</td>
+        <td>${r.issue.substring(0, 25)}...</td>
+        <td>${r.diagnosis ? r.diagnosis.substring(0, 20) + '...' : '-'}</td>
+        <td>$${(r.finalCost || r.estimatedCost).toFixed(2)}</td>
+        <td><span class="badge ${statusClass}">${statusLabels[r.status]}</span></td>
+        <td>
+          <button class="btn btn-primary btn-sm" onclick="viewRepair('${r.id}')">View</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function renderCustomersTable(data = customers) {
+  const tbody = document.getElementById('customersTable');
+  if (data.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: #999;">No customers found</td></tr>';
+    return;
+  }
+  
+  tbody.innerHTML = data.map(c => {
+    const repairCount = repairs.filter(r => r.customerId == c.id).length;
+    return `
+      <tr>
+        <td>${getCustomerFullName(c)}</td>
+        <td>${c.phone}</td>
+        <td>${c.email || '-'}</td>
+        <td>${repairCount}</td>
+        <td>${c.lastVisit ? new Date(c.lastVisit).toLocaleDateString() : 'Never'}</td>
+        <td><button class="btn btn-secondary btn-sm" onclick="alert('Customer details: ${JSON.stringify(c)}')">Details</button></td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function renderPartsTable(data = parts) {
+  const tbody = document.getElementById('partsTable');
+  if (data.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: #999;">No parts found</td></tr>';
+    return;
+  }
+  
+  tbody.innerHTML = data.map(p => `
+    <tr>
+      <td>${p.name}</td>
+      <td>${p.category}</td>
+      <td>${p.models}</td>
+      <td>
+        ${p.stock}
+        <button class="btn btn-sm btn-secondary" onclick="updatePartStock(${p.id}, -1)">-</button>
+        <button class="btn btn-sm btn-secondary" onclick="updatePartStock(${p.id}, 1)">+</button>
+      </td>
+      <td>$${p.cost.toFixed(2)}</td>
+      <td>$${p.price.toFixed(2)}</td>
+      <td>
+        <button class="btn btn-danger btn-sm" onclick="deletePart(${p.id})">Delete</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function renderInvoicesTable(data = invoices) {
+  const tbody = document.getElementById('invoicesTable');
+  if (data.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: #999;">No invoices found</td></tr>';
+    return;
+  }
+  
+  tbody.innerHTML = data.map(i => {
+    const customer = getCustomerById(i.customerId);
+    return `
+      <tr>
+        <td>${i.id}</td>
+        <td>${getCustomerFullName(customer)}</td>
+        <td>${i.repairId}</td>
+        <td>${new Date(i.date).toLocaleDateString()}</td>
+        <td>$${i.total.toFixed(2)}</td>
+        <td><span class="badge badge-completed">${i.status}</span></td>
+        <td>
+          <button class="btn btn-primary btn-sm" onclick="printInvoice('${i.id}')">Print</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteInvoice('${i.id}')">Delete</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function renderAll() {
+  renderDashboard();
+  renderRepairsTable();
+  renderCustomersTable();
+  renderPartsTable();
+  renderInvoicesTable();
+  populateCustomerSelect();
+}
+
+// ==================== NOTIFICATIONS ====================
+function showNotification(message) {
+  const notification = document.getElementById('notification');
+  notification.textContent = message;
+  notification.classList.add('show');
+  setTimeout(() => notification.classList.remove('show'), 3000);
+}
+
+// ==================== SAMPLE DATA ====================
+function loadSampleData() {
+  if (customers.length === 0) {
+    customers = [
+      { id: 1, firstName: 'John', lastName: 'Smith', phone: '555-0101', email: 'john@email.com', address: '123 Main St', notes: '', createdAt: new Date().toISOString(), lastVisit: new Date().toISOString() },
+      { id: 2, firstName: 'Sarah', lastName: 'Johnson', phone: '555-0102', email: 'sarah@email.com', address: '456 Oak Ave', notes: '', createdAt: new Date().toISOString(), lastVisit: new Date().toISOString() },
+      { id: 3, firstName: 'Mike', lastName: 'Williams', phone: '555-0103', email: 'mike@email.com', address: '789 Pine Rd', notes: '', createdAt: new Date().toISOString(), lastVisit: new Date().toISOString() }
+    ];
+  }
+  
+  if (parts.length === 0) {
+    parts = [
+      { id: 1, name: 'iPhone 13 Screen', category: 'screen', models: 'iPhone 13', stock: 5, cost: 45.00, price: 89.99 },
+      { id: 2, name: 'iPhone 13 Battery', category: 'battery', models: 'iPhone 13', stock: 8, cost: 25.00, price: 59.99 },
+      { id: 3, name: 'Samsung S21 Screen', category: 'screen', models: 'Samsung Galaxy S21', stock: 3, cost: 55.00, price: 109.99 },
+      { id: 4, name: 'USB-C Charging Port', category: 'charging-port', models: 'Various Android', stock: 15, cost: 8.00, price: 29.99 }
+    ];
+  }
+  
+  if (repairs.length === 0) {
+    repairs = [
+      { id: 'R001', customerId: 1, deviceModel: 'iPhone 13', imei: '123456789', issue: 'Cracked screen', diagnosis: 'Screen replacement needed', status: 'completed', estimatedCost: 89.99, finalCost: 89.99, partsUsed: [1], laborCost: 0, createdAt: new Date(Date.now() - 86400000 * 5).toISOString(), updatedAt: new Date().toISOString(), completedAt: new Date().toISOString() },
+      { id: 'R002', customerId: 2, deviceModel: 'Samsung S21', imei: '987654321', issue: 'Battery drains fast', diagnosis: 'Battery needs replacement', status: 'ready', estimatedCost: 59.99, finalCost: 59.99, partsUsed: [], laborCost: 0, createdAt: new Date(Date.now() - 86400000 * 2).toISOString(), updatedAt: new Date().toISOString(), completedAt: null },
+      { id: 'R003', customerId: 3, deviceModel: 'iPhone 12', imei: '456789123', issue: 'Won\'t charge', diagnosis: 'Charging port damaged', status: 'waiting-parts', estimatedCost: 49.99, finalCost: 0, partsUsed: [], laborCost: 0, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), completedAt: null }
+    ];
+  }
+  
+  if (invoices.length === 0) {
+    invoices = [
+      { id: 'INV-001', repairId: 'R001', customerId: 1, date: new Date(Date.now() - 86400000 * 4).toISOString(), items: [{ description: 'iPhone 13 Screen Replacement', amount: 89.99 }], subtotal: 89.99, tax: 9.00, total: 98.99, status: 'paid' }
+    ];
+  }
+  
+  saveData();
+}
+
+// Initialize
+loadSampleData();
+renderAll();
+
+</script>
+
+</body>
+</html>
